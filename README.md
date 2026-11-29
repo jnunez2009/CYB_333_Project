@@ -23,6 +23,7 @@ The script collects Windows security policy settings, compares them against pred
 
 - Windows 11 test system
 - Windows PowerShell 5.1
+- Python 3 and Jupyter Notebook (optional, for the walkthrough)
 - Visual Studio Code with the Microsoft PowerShell extension (recommended)
 - Local administrator privileges
 - Git and GitHub for version control
@@ -61,6 +62,7 @@ These are supporting control relationships, not evidence of complete NIST compli
 ```text
 STIG-Authentication-Audit/
 ├── PsScript_Auth.ps1
+├── CYB333_Authentication_Audit.ipynb
 ├── README.md
 ├── .gitignore
 └── Reports/                     # Generated when the script runs
@@ -79,6 +81,12 @@ STIG-Authentication-Audit/
 ```
 
 The script uses `secedit.exe` to export merged local and domain security policy settings. It evaluates the exported values without changing security policies.
+
+## Notebook Walkthrough
+
+Open `CYB333_Authentication_Audit.ipynb` in Jupyter Notebook or Visual Studio Code with the Jupyter extension. The notebook uses a standard Python 3 kernel to explain the audit, check prerequisites, launch the existing PowerShell script on Windows, and summarize the CSV report. It does not duplicate or replace the PowerShell script.
+
+The audit cell is intentionally skipped on macOS because the audit requires Windows and `secedit.exe`. On Windows, run Jupyter with the permissions required to export security policy. Review the notebook's baseline limitations and protect generated reports before sharing them.
 
 ## Reporting
 
