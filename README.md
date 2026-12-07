@@ -1,7 +1,7 @@
 # Automated DISA STIG Authentication GPO Audit
 
 **Author:** Jesse Nunez  
-**Version:** 1.0  
+**Version:** 1.1  
 **Status:** Initial development — testing pending  
 **Language:** PowerShell
 
@@ -61,15 +61,16 @@ These are supporting control relationships, not evidence of complete NIST compli
 
 ```text
 STIG-Authentication-Audit/
-├── PsScript_Auth.ps1
+├── PsScript_Audit_v1.1.ps1
+├── PsScript_Remediation.ps1
 ├── CYB333_Authentication_Audit.ipynb
 ├── README.md
 ├── .gitignore
-└── Reports/                     # Generated when the script runs
-    └── Authentication_Audit.csv
+├── Reports/                     # Generated audit outputs (gitignored)
+└── Remediation/                 # Timestamped backups and logs (gitignored)
 ```
 
-## Running the Script
+## Running the Audit
 
 1. Open the project folder in Visual Studio Code.
 2. Open a PowerShell terminal with administrator privileges on an authorized Windows test system.
@@ -77,20 +78,24 @@ STIG-Authentication-Audit/
 4. Run the following command:
 
 ```powershell
-.\PsScript_Auth.ps1
+.\PsScript_Audit_v1.1.ps1
 ```
 
-The script uses `secedit.exe` to export merged local and domain security policy settings. It evaluates the exported values without changing security policies.
+Audit v1.1 requires an elevated PowerShell session and uses `secedit.exe` to export local policy on standalone computers or merged policy on domain-joined computers. It evaluates the exported values without changing security policies. It writes `Reports/Authentication_Audit.csv` and `Reports/SecurityPolicy_Diagnostic.inf`.
+
+## Optional Remediation
+
+`PsScript_Remediation.ps1` applies the authentication settings from the working baseline. **It changes Windows security policy.** Review the script and get appropriate authorization before use. It requires an elevated PowerShell session and refuses to run on a domain-joined computer; use it only on an authorized, standalone test VM. It backs up the current policy and saves its configuration, log, and post-change export under `Remediation/<timestamp>/`. After remediation, run the audit again and review the new report.
 
 ## Notebook Walkthrough
 
-Open `CYB333_Authentication_Audit.ipynb` in Jupyter Notebook or Visual Studio Code with the Jupyter extension. The notebook uses a standard Python 3 kernel to explain the audit, check prerequisites, launch the existing PowerShell script on Windows, and summarize the CSV report. It does not duplicate or replace the PowerShell script.
+Open `CYB333_Authentication_Audit.ipynb` in Jupyter Notebook or Visual Studio Code with the Jupyter extension. The notebook uses a standard Python 3 kernel to explain audit v1.1, check prerequisites, launch the audit on Windows, and summarize the CSV report. Its separate remediation cell is opt-in and requires typing a confirmation phrase; it does not run remediation automatically.
 
-The audit cell is intentionally skipped on macOS because the audit requires Windows and `secedit.exe`. On Windows, run Jupyter with the permissions required to export security policy. Review the notebook's baseline limitations and protect generated reports before sharing them.
+Audit and remediation cells are intentionally skipped on macOS because the scripts require Windows and `secedit.exe`. On Windows, run Jupyter with the permissions required by the selected script. Review the notebook's baseline limitations and protect generated files before sharing them.
 
 ## Reporting
 
-The script displays assessment results in the terminal and generates `Reports/Authentication_Audit.csv`. Each record contains the computer name, assessment date, STIG baseline, STIG ID, description, required value, actual value, and result.
+The audit displays assessment results in the terminal and generates `Reports/Authentication_Audit.csv`. Each record contains the computer name, assessment date, STIG baseline, STIG ID, description, required value, actual value, and result. It also retains `Reports/SecurityPolicy_Diagnostic.inf` to help investigate missing or nonnumeric values.
 
 - **PASS:** The retrieved setting meets the scripted assessment criterion.
 - **FAIL:** The retrieved setting does not meet the scripted assessment criterion.
@@ -113,9 +118,9 @@ Planned tests include compliant settings, noncompliant settings, unavailable pol
 
 ## Limitations
 
-Version 1.0 assesses merged security policy values on the target computer. It does not directly enumerate or assess every Active Directory GPO, identify the source GPO for each setting, or evaluate fine-grained domain password policies. The nine checks do not establish full DISA STIG or NIST compliance. The script and its baseline require validation before production use.
+Version 1.1 assesses local security policy on standalone computers and merged policy on domain-joined computers. It does not directly enumerate every Active Directory GPO, identify the source GPO for each setting, or evaluate fine-grained domain password policies. The nine checks do not establish full DISA STIG or NIST compliance. The audit, remediation, and working baseline require validation before production use.
 
-Generated reports may contain internal system information and should not be committed to a public repository. Add `Reports/` to `.gitignore`.
+Generated reports, diagnostic exports, and remediation backups may reveal internal system information and should not be committed to a public repository. `Reports/` and `Remediation/` are excluded in `.gitignore`.
 
 ## Future Improvements
 
@@ -129,7 +134,7 @@ Generated reports may contain internal system information and should not be comm
 
 | Version | Description |
 |---|---|
-| 1.0 | Initial PowerShell implementation covering nine password and account lockout policy checks, with CSV reporting. Testing pending. |
+| 1.1 | Audits local or merged policy, retains a diagnostic INF export, and includes a separate opt-in remediation script. Validate both scripts and baseline before operational use. |
 
 ## AI Usage Statement
 
