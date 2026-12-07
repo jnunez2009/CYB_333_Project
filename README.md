@@ -146,6 +146,4 @@ Microsoft. (n.d.). *Secedit export*. Microsoft Learn. https://learn.microsoft.co
 
 National Institute of Standards and Technology. (2020). *Security and privacy controls for information systems and organizations* (NIST Special Publication 800-53, Rev. 5). https://doi.org/10.6028/NIST.SP.800-53r5
 
-OpenAI. (2026). *ChatGPT* [Large language model]. https://chatgpt.com/
-
 Tenable. (n.d.). *DISA Microsoft Windows 11 STIG v2r9*. https://www.tenable.com/audits/DISA_STIG_Microsoft_Windows_11_v2r9
